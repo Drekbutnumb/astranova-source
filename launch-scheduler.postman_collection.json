@@ -1,0 +1,419 @@
+{
+  "info": {
+    "name": "Launch Scheduler API",
+    "description": "Satellite Launch Management System - Test Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup - Create Resources",
+      "item": [
+        {
+          "name": "1. Create Launch Site",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kennedy Space Center\",\n  \"location\": \"Cape Canaveral, Florida\",\n  \"padsCount\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/launch-sites",
+              "host": ["{{base_url}}"],
+              "path": ["api", "launch-sites"]
+            }
+          }
+        },
+        {
+          "name": "2. Create Pad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PAD-C\",\n  \"status\": \"ACTIVE\",\n  \"launchSiteId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pads",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pads"]
+            }
+          }
+        },
+        {
+          "name": "3. Create Rocket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Falcon Ultra\",\n  \"maxPayloadLEO\": 25000,\n  \"maxPayloadSSO\": 20000,\n  \"fairingVolumeM3\": 450,\n  \"status\": \"READY\",\n  \"homeSiteId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/rockets",
+              "host": ["{{base_url}}"],
+              "path": ["api", "rockets"]
+            }
+          }
+        },
+        {
+          "name": "4. Create Satellite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"StarLink-500\",\n  \"customer\": \"SpaceX\",\n  \"massKg\": 260,\n  \"orbitType\": \"LEO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/satellites",
+              "host": ["{{base_url}}"],
+              "path": ["api", "satellites"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mission Tests",
+      "item": [
+        {
+          "name": "5. Create Mission - Happy Path (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MISSION-2025-002\",\n  \"windowStart\": \"2025-06-01T10:00:00\",\n  \"windowEnd\": \"2025-06-03T10:00:00\",\n  \"status\": \"PLANNED\",\n  \"padId\": 1,\n  \"rocketId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions"]
+            }
+          }
+        },
+        {
+          "name": "6. Create Mission - Pad Overlap (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MISSION-2025-003\",\n  \"windowStart\": \"2025-06-02T10:00:00\",\n  \"windowEnd\": \"2025-06-04T10:00:00\",\n  \"status\": \"PLANNED\",\n  \"padId\": 1,\n  \"rocketId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions"]
+            },
+            "description": "This should return 409 Conflict due to pad overlap with MISSION-2025-002"
+          }
+        },
+        {
+          "name": "7. Attach Payloads - Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"satelliteIds\": [2, 3]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/1/payloads",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "1", "payloads"]
+            }
+          }
+        },
+        {
+          "name": "8. Attach Payloads - Capacity Exceeded (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"satelliteIds\": [1, 2, 3, 4]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/2/payloads",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "2", "payloads"]
+            },
+            "description": "Assuming mission 2 exists, this attempts to attach too many satellites exceeding rocket capacity"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Scheduling",
+      "item": [
+        {
+          "name": "9. AI Suggest - Happy Path",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startRange\": \"2025-07-01T00:00:00\",\n  \"endRange\": \"2025-07-31T23:59:00\",\n  \"orbitType\": \"LEO\",\n  \"satelliteIds\": [1, 2],\n  \"minBufferHours\": 12,\n  \"maxAttempts\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/schedule/suggest",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "schedule", "suggest"]
+            },
+            "description": "Should return a schedule suggestion with scoring"
+          }
+        },
+        {
+          "name": "10. AI Suggest - No Feasible Window",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startRange\": \"2025-03-15T00:00:00\",\n  \"endRange\": \"2025-03-17T23:59:00\",\n  \"orbitType\": \"LEO\",\n  \"satelliteIds\": [1, 2, 3, 4],\n  \"preferredPadId\": 1,\n  \"minBufferHours\": 48,\n  \"maxAttempts\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/schedule/suggest",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "schedule", "suggest"]
+            },
+            "description": "Should return unfeasible with conflict reasons (existing mission in this window)"
+          }
+        },
+        {
+          "name": "11. AI Suggest - With Preferences",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startRange\": \"2025-08-01T00:00:00\",\n  \"endRange\": \"2025-08-31T23:59:00\",\n  \"orbitType\": \"SSO\",\n  \"satelliteIds\": [2],\n  \"preferredRocketId\": 1,\n  \"preferredPadId\": 2,\n  \"minBufferHours\": 24,\n  \"maxAttempts\": 20\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai/schedule/suggest",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai", "schedule", "suggest"]
+            },
+            "description": "Should prioritize preferred rocket and pad if available"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Query Operations",
+      "item": [
+        {
+          "name": "Get All Missions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/missions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions"]
+            }
+          }
+        },
+        {
+          "name": "Get Missions by Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/missions?status=SCHEDULED",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "SCHEDULED"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Missions in Date Range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/missions?from=2025-03-01T00:00:00&to=2025-12-31T23:59:59",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions"],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2025-03-01T00:00:00"
+                },
+                {
+                  "key": "to",
+                  "value": "2025-12-31T23:59:59"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Ready Rockets",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/rockets?status=READY",
+              "host": ["{{base_url}}"],
+              "path": ["api", "rockets"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "READY"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Pads by Site",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/pads?siteId=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pads"],
+              "query": [
+                {
+                  "key": "siteId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Satellites",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/satellites?search=star",
+              "host": ["{{base_url}}"],
+              "path": ["api", "satellites"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "star"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Operations",
+      "item": [
+        {
+          "name": "Update Mission Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SUCCESS\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Update Rocket",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Phoenix Heavy Enhanced\",\n  \"maxPayloadLEO\": 24000,\n  \"maxPayloadSSO\": 19000,\n  \"fairingVolumeM3\": 420,\n  \"status\": \"READY\",\n  \"homeSiteId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/rockets/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "rockets", "1"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
