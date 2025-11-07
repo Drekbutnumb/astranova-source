@@ -9,7 +9,8 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-blue?style=for-the-badge&logo=mysql)](https://www.mysql.com/)
 [![License](https://img.shields.io/badge/License-Academic-purple?style=for-the-badge)](LICENSE)
 
-```ascii
+<div align="center">
+
 ╔═══════════════════════════════════════════════════════════════════════╗
 ║                                                                       ║
 ║      ▄████▄    ██████  ▄▄▄█████▓ ██▀███   ▄▄▄       ███▄    █       ║
@@ -31,7 +32,9 @@
 ║              ╚═╝  ╚═══╝ ╚═════╝   ╚═══╝  ╚═╝  ╚═╝                   ║
 ║                                                                       ║
 ╚═══════════════════════════════════════════════════════════════════════╝
-```
+
+</div>
+
 
 ```ascii
           .                        *         .              🛰️
