@@ -9,8 +9,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-blue?style=for-the-badge&logo=mysql)](https://www.mysql.com/)
 [![License](https://img.shields.io/badge/License-Academic-purple?style=for-the-badge)](LICENSE)
 
-<div align="center">
-
+```ascii
 ╔═══════════════════════════════════════════════════════════════════════╗
 ║                                                                       ║
 ║      ▄████▄    ██████  ▄▄▄█████▓ ██▀███   ▄▄▄       ███▄    █       ║
@@ -32,9 +31,7 @@
 ║              ╚═╝  ╚═══╝ ╚═════╝   ╚═══╝  ╚═╝  ╚═╝                   ║
 ║                                                                       ║
 ╚═══════════════════════════════════════════════════════════════════════╝
-
-</div>
-
+```
 
 ```ascii
           .                        *         .              🛰️
@@ -126,7 +123,24 @@ AstraNova is a **production-grade Spring Boot backend** that simulates real-worl
 
 ---
 
-```ascii
+## 🏗️ **Architecture**
+
+### **Domain Model**
+
+```mermaid
+graph LR
+    A[🌍 LaunchSite] --> B[🏗️ Pad]
+    B --> C[🚀 Mission]
+    D[🛸 Rocket] --> C
+    E[🛰️ Satellite] --> F[📦 MissionPayload]
+    F --> C
+    C --> G[📊 Analytics]
+    
+    style A fill:#e1f5ff
+    style C fill:#fff4e1
+    style G fill:#e8f5e9
+```
+ ```ascii
 ╔════════════════════════════════════════════════════════════════════════════╗
 ║                          SYSTEM ARCHITECTURE                               ║
 ╠════════════════════════════════════════════════════════════════════════════╣
@@ -151,24 +165,6 @@ AstraNova is a **production-grade Spring Boot backend** that simulates real-worl
 ║                                              └─────────────┘            ║
 ║                                                                            ║
 ╚════════════════════════════════════════════════════════════════════════════╝
-```
-
-## 🏗️ **Architecture**
-
-### **Domain Model**
-
-```mermaid
-graph LR
-    A[🌍 LaunchSite] --> B[🏗️ Pad]
-    B --> C[🚀 Mission]
-    D[🛸 Rocket] --> C
-    E[🛰️ Satellite] --> F[📦 MissionPayload]
-    F --> C
-    C --> G[📊 Analytics]
-    
-    style A fill:#e1f5ff
-    style C fill:#fff4e1
-    style G fill:#e8f5e9
 ```
 
 ```ascii
