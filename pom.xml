@@ -11,7 +11,7 @@
         <version>3.2.0</version>
         <relativePath/>
     </parent>
-
+//ss
     <groupId>com.astranova</groupId>
     <artifactId>launch-scheduler</artifactId>
     <version>1.0.0</version>
