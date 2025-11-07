@@ -53,7 +53,7 @@ public class LaunchSiteService {
         LaunchSite site = launchSiteRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Launch site not found with id: " + id));
 
-        // Check if name is being changed and if new name is unique
+
         if (!site.getName().equals(dto.getName()) && launchSiteRepository.existsByName(dto.getName())) {
             throw new IllegalArgumentException("Launch site already exists with name: " + dto.getName());
         }

@@ -42,4 +42,7 @@ public interface PadRepository extends JpaRepository<Pad, Long> {
             "AND m.windowStart < :windowEnd AND m.windowEnd > :windowStart)")
     List<Pad> findAvailablePadsForWindow(@Param("windowStart") LocalDateTime windowStart,
                                          @Param("windowEnd") LocalDateTime windowEnd);
+
+
+    long countByStatus(PadStatus status);
 }

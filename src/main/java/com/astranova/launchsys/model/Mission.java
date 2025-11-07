@@ -68,22 +68,22 @@ public class Mission {
     @AssertTrue(message = "Window end must be after window start")
     public boolean isValidWindow() {
         if (windowStart == null || windowEnd == null) {
-            return true; // Let @NotNull handle null validation
+            return true;
         }
         return windowEnd.isAfter(windowStart);
     }
 
-    // Helper method to get total payload mass
+
     public Double getTotalPayloadMass() {
         return missionPayloads.stream()
                 .map(mp -> mp.getSatellite().getMassKg())
                 .reduce(0.0, Double::sum);
     }
 
-    // Helper method to get primary orbit type (based on majority of satellites)
+
     public OrbitType getPrimaryOrbitType() {
         if (missionPayloads.isEmpty()) {
-            return OrbitType.LEO; // Default
+            return OrbitType.LEO;
         }
         return missionPayloads.stream()
                 .map(mp -> mp.getSatellite().getOrbitType())

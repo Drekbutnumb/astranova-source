@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Launch Scheduler API",
-    "description": "Satellite Launch Management System - Test Collection",
+    "name": "Launch Scheduler API \u2014 Enhanced",
+    "description": "Live, dynamic collection for Launch Scheduler.\n\u2022 Dates are generated in pre-request scripts so they always pass 'future window' validation.\n\u2022 Uses Bearer {{auth_token}} if set.\n\u2022 Includes Setup \u2192 Resources, Missions (happy/409), AI Scheduler, Queries, Updates, and Utilities.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -9,11 +9,126 @@
       "key": "base_url",
       "value": "http://localhost:8081",
       "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "site_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pad_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "rocket_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "mission_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "satellite_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "mission_code",
+      "value": "MISSION-2025-11-BA10",
+      "type": "string"
+    },
+    {
+      "key": "windowStart",
+      "value": "2025-11-14T23:59:04",
+      "type": "string"
+    },
+    {
+      "key": "windowEnd",
+      "value": "2025-11-16T23:59:04",
+      "type": "string"
+    },
+    {
+      "key": "overlapStart",
+      "value": "2025-11-15T11:59:04",
+      "type": "string"
+    },
+    {
+      "key": "overlapEnd",
+      "value": "2025-11-17T11:59:04",
+      "type": "string"
+    },
+    {
+      "key": "aiStart",
+      "value": "2025-11-27T21:59:04",
+      "type": "string"
+    },
+    {
+      "key": "aiEnd",
+      "value": "2025-12-27T21:59:04",
+      "type": "string"
+    },
+    {
+      "key": "aiNoWinStart",
+      "value": "2025-11-08T21:59:04",
+      "type": "string"
+    },
+    {
+      "key": "aiNoWinEnd",
+      "value": "2025-11-09T21:59:04",
+      "type": "string"
+    },
+    {
+      "key": "rocket2_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "pad2_id",
+      "value": "2",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const now = Date.now();",
+          "function iso(ms){ return new Date(ms).toISOString().replace(/\\.\\d{3}Z$/, ''); }",
+          "pm.collectionVariables.set('mission_code', `MISSION-${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,'0')}-${pm.variables.replaceIn('{{$randomUUID}}').slice(0,4).toUpperCase()}`);",
+          "pm.collectionVariables.set('windowStart', iso(now + 7*24*3600*1000 + 2*3600*1000));",
+          "pm.collectionVariables.set('windowEnd',   iso(now + 9*24*3600*1000 + 2*3600*1000));",
+          "pm.collectionVariables.set('overlapStart', iso(now + 7*24*3600*1000 + 14*3600*1000));",
+          "pm.collectionVariables.set('overlapEnd',   iso(now + 9*24*3600*1000 + 14*3600*1000));",
+          "pm.collectionVariables.set('aiStart', iso(now + 20*24*3600*1000));",
+          "pm.collectionVariables.set('aiEnd',   iso(now + 50*24*3600*1000));",
+          "pm.collectionVariables.set('aiNoWinStart', iso(now + 24*3600*1000));",
+          "pm.collectionVariables.set('aiNoWinEnd',   iso(now + 2*24*3600*1000));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test stub"
+        ]
+      }
     }
   ],
   "item": [
     {
-      "name": "Setup - Create Resources",
+      "name": "Setup \u2014 Create Resources",
       "item": [
         {
           "name": "1. Create Launch Site",
@@ -23,6 +138,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
@@ -31,10 +152,27 @@
             },
             "url": {
               "raw": "{{base_url}}/api/launch-sites",
-              "host": ["{{base_url}}"],
-              "path": ["api", "launch-sites"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "launch-sites"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created (201)', ()=> pm.response.code===201);",
+                  "pm.collectionVariables.set('site_id', pm.response.json().id || '1');"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "2. Create Pad",
@@ -44,6 +182,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
@@ -52,10 +196,71 @@
             },
             "url": {
               "raw": "{{base_url}}/api/pads",
-              "host": ["{{base_url}}"],
-              "path": ["api", "pads"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pads"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created (201)', ()=> pm.response.code===201);",
+                  "pm.collectionVariables.set('pad_id', pm.response.json().id || '1');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2b. Create Pad #2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PAD-D\",\n  \"status\": \"ACTIVE\",\n  \"launchSiteId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pads",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pads"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created (201)', ()=> pm.response.code===201);",
+                  "pm.collectionVariables.set('pad2_id', pm.response.json().id || '2');"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "3. Create Rocket",
@@ -65,6 +270,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
@@ -73,10 +284,71 @@
             },
             "url": {
               "raw": "{{base_url}}/api/rockets",
-              "host": ["{{base_url}}"],
-              "path": ["api", "rockets"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rockets"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created (201)', ()=> pm.response.code===201);",
+                  "pm.collectionVariables.set('rocket_id', pm.response.json().id || '1');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3b. Create Rocket #2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Phoenix Heavy\",\n  \"maxPayloadLEO\": 24000,\n  \"maxPayloadSSO\": 18000,\n  \"fairingVolumeM3\": 400,\n  \"status\": \"READY\",\n  \"homeSiteId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/rockets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rockets"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created (201)', ()=> pm.response.code===201);",
+                  "pm.collectionVariables.set('rocket2_id', pm.response.json().id || '2');"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "4. Create Satellite",
@@ -86,109 +358,223 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"StarLink-500\",\n  \"customer\": \"SpaceX\",\n  \"massKg\": 260,\n  \"orbitType\": \"LEO\"\n}"
+              "raw": "{\n  \"name\": \"StarLink-1107\",\n  \"customer\": \"SpaceX\",\n  \"massKg\": 260,\n  \"orbitType\": \"LEO\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/satellites",
-              "host": ["{{base_url}}"],
-              "path": ["api", "satellites"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "satellites"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created (201)', ()=> pm.response.code===201);",
+                  "pm.collectionVariables.set('satellite_id', pm.response.json().id || '1');"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Mission Tests",
+      "name": "Missions",
       "item": [
         {
-          "name": "5. Create Mission - Happy Path (201)",
+          "name": "5. Create Mission \u2014 Happy Path (201)",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"MISSION-2025-002\",\n  \"windowStart\": \"2025-06-01T10:00:00\",\n  \"windowEnd\": \"2025-06-03T10:00:00\",\n  \"status\": \"PLANNED\",\n  \"padId\": 1,\n  \"rocketId\": 1\n}"
+              "raw": "{\n  \"code\": \"{{mission_code}}\",\n  \"windowStart\": \"{{windowStart}}\",\n  \"windowEnd\": \"{{windowEnd}}\",\n  \"status\": \"PLANNED\",\n  \"padId\": 1,\n  \"rocketId\": 1\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/missions",
-              "host": ["{{base_url}}"],
-              "path": ["api", "missions"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "missions"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created (201)', ()=> pm.response.code===201);",
+                  "pm.collectionVariables.set('mission_id', pm.response.json().id || '1');"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "6. Create Mission - Pad Overlap (409)",
+          "name": "6. Create Mission \u2014 Pad Overlap (409)",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"MISSION-2025-003\",\n  \"windowStart\": \"2025-06-02T10:00:00\",\n  \"windowEnd\": \"2025-06-04T10:00:00\",\n  \"status\": \"PLANNED\",\n  \"padId\": 1,\n  \"rocketId\": 2\n}"
+              "raw": "{\n  \"code\": \"OVERLAP-TEST\",\n  \"windowStart\": \"{{overlapStart}}\",\n  \"windowEnd\": \"{{overlapEnd}}\",\n  \"status\": \"PLANNED\",\n  \"padId\": 1,\n  \"rocketId\": \"{{rocket2_id}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/missions",
-              "host": ["{{base_url}}"],
-              "path": ["api", "missions"]
-            },
-            "description": "This should return 409 Conflict due to pad overlap with MISSION-2025-002"
-          }
-        },
-        {
-          "name": "7. Attach Payloads - Success",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"satelliteIds\": [2, 3]\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/missions/1/payloads",
-              "host": ["{{base_url}}"],
-              "path": ["api", "missions", "1", "payloads"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "missions"
+              ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Conflict (409) for pad overlap', ()=> pm.response.code===409);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "8. Attach Payloads - Capacity Exceeded (409)",
+          "name": "7. Attach Payloads \u2014 Success",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"satelliteIds\": [1, 2, 3, 4]\n}"
+              "raw": "{\n  \"satelliteIds\": [\n    1,\n    2\n  ]\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/missions/2/payloads",
-              "host": ["{{base_url}}"],
-              "path": ["api", "missions", "2", "payloads"]
+              "raw": "{{base_url}}/api/missions/{{mission_id}}/payloads",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "missions",
+                "{{mission_id}}",
+                "payloads"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OK/Created', ()=> [200,201].includes(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Attach Payloads \u2014 Capacity Exceeded (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"satelliteIds\": [\n    1,\n    2,\n    3,\n    4\n  ]\n}"
             },
-            "description": "Assuming mission 2 exists, this attempts to attach too many satellites exceeding rocket capacity"
-          }
+            "url": {
+              "raw": "{{base_url}}/api/missions/{{mission_id}}/payloads",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "missions",
+                "{{mission_id}}",
+                "payloads"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Conflict (409) on capacity', ()=> pm.response.code===409);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -196,75 +582,138 @@
       "name": "AI Scheduling",
       "item": [
         {
-          "name": "9. AI Suggest - Happy Path",
+          "name": "9. AI Suggest \u2014 Happy Path",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"startRange\": \"2025-07-01T00:00:00\",\n  \"endRange\": \"2025-07-31T23:59:00\",\n  \"orbitType\": \"LEO\",\n  \"satelliteIds\": [1, 2],\n  \"minBufferHours\": 12,\n  \"maxAttempts\": 10\n}"
+              "raw": "{\n  \"startRange\": \"{{aiStart}}\",\n  \"endRange\": \"{{aiEnd}}\",\n  \"orbitType\": \"LEO\",\n  \"satelliteIds\": [\n    1,\n    2\n  ],\n  \"minBufferHours\": 12,\n  \"maxAttempts\": 10,\n  \"preferredPadId\": \"{{pad_id}}\",\n  \"preferredRocketId\": \"{{rocket_id}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/ai/schedule/suggest",
-              "host": ["{{base_url}}"],
-              "path": ["api", "ai", "schedule", "suggest"]
-            },
-            "description": "Should return a schedule suggestion with scoring"
-          }
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "schedule",
+                "suggest"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OK 200 with suggestion', ()=> pm.response.code===200);",
+                  "const json = pm.response.json();",
+                  "pm.expect(json).to.have.property('feasible');"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "10. AI Suggest - No Feasible Window",
+          "name": "10. AI Suggest \u2014 No Feasible Window",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"startRange\": \"2025-03-15T00:00:00\",\n  \"endRange\": \"2025-03-17T23:59:00\",\n  \"orbitType\": \"LEO\",\n  \"satelliteIds\": [1, 2, 3, 4],\n  \"preferredPadId\": 1,\n  \"minBufferHours\": 48,\n  \"maxAttempts\": 5\n}"
+              "raw": "{\n  \"startRange\": \"{{aiNoWinStart}}\",\n  \"endRange\": \"{{aiNoWinEnd}}\",\n  \"orbitType\": \"LEO\",\n  \"satelliteIds\": [\n    1,\n    2,\n    3,\n    4\n  ],\n  \"preferredPadId\": 1,\n  \"minBufferHours\": 48,\n  \"maxAttempts\": 5,\n  \"preferredRocketId\": \"{{rocket_id}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/ai/schedule/suggest",
-              "host": ["{{base_url}}"],
-              "path": ["api", "ai", "schedule", "suggest"]
-            },
-            "description": "Should return unfeasible with conflict reasons (existing mission in this window)"
-          }
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "schedule",
+                "suggest"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OK 200 but infeasible', ()=> pm.response.code===200);",
+                  "const json = pm.response.json();",
+                  "pm.expect(json).to.have.property('feasible');",
+                  "pm.test('Infeasible == false', ()=> pm.expect(json.feasible).to.eql(false));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "11. AI Suggest - With Preferences",
+          "name": "11. AI Suggest \u2014 With Preferences",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"startRange\": \"2025-08-01T00:00:00\",\n  \"endRange\": \"2025-08-31T23:59:00\",\n  \"orbitType\": \"SSO\",\n  \"satelliteIds\": [2],\n  \"preferredRocketId\": 1,\n  \"preferredPadId\": 2,\n  \"minBufferHours\": 24,\n  \"maxAttempts\": 20\n}"
+              "raw": "{\n  \"startRange\": \"{{aiStart}}\",\n  \"endRange\": \"{{aiEnd}}\",\n  \"orbitType\": \"SSO\",\n  \"satelliteIds\": [\n    1\n  ],\n  \"preferredRocketId\": 1,\n  \"preferredPadId\": \"{{pad2_id}}\",\n  \"minBufferHours\": 24,\n  \"maxAttempts\": 20\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/ai/schedule/suggest",
-              "host": ["{{base_url}}"],
-              "path": ["api", "ai", "schedule", "suggest"]
-            },
-            "description": "Should prioritize preferred rocket and pad if available"
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "schedule",
+                "suggest"
+              ]
+            }
           }
         }
       ]
     },
     {
-      "name": "Query Operations",
+      "name": "Queries",
       "item": [
         {
           "name": "Get All Missions",
@@ -272,8 +721,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/missions",
-              "host": ["{{base_url}}"],
-              "path": ["api", "missions"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "missions"
+              ]
             }
           }
         },
@@ -283,8 +737,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/missions?status=SCHEDULED",
-              "host": ["{{base_url}}"],
-              "path": ["api", "missions"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "missions"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -299,17 +758,22 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{base_url}}/api/missions?from=2025-03-01T00:00:00&to=2025-12-31T23:59:59",
-              "host": ["{{base_url}}"],
-              "path": ["api", "missions"],
+              "raw": "{{base_url}}/api/missions?from={{windowStart}}&to={{windowEnd}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "missions"
+              ],
               "query": [
                 {
                   "key": "from",
-                  "value": "2025-03-01T00:00:00"
+                  "value": "{{windowStart}}"
                 },
                 {
                   "key": "to",
-                  "value": "2025-12-31T23:59:59"
+                  "value": "{{windowEnd}}"
                 }
               ]
             }
@@ -321,8 +785,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/rockets?status=READY",
-              "host": ["{{base_url}}"],
-              "path": ["api", "rockets"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rockets"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -337,13 +806,18 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{base_url}}/api/pads?siteId=1",
-              "host": ["{{base_url}}"],
-              "path": ["api", "pads"],
+              "raw": "{{base_url}}/api/pads?siteId={{site_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pads"
+              ],
               "query": [
                 {
                   "key": "siteId",
-                  "value": "1"
+                  "value": "{{site_id}}"
                 }
               ]
             }
@@ -355,8 +829,13 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/api/satellites?search=star",
-              "host": ["{{base_url}}"],
-              "path": ["api", "satellites"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "satellites"
+              ],
               "query": [
                 {
                   "key": "search",
@@ -369,7 +848,7 @@
       ]
     },
     {
-      "name": "Update Operations",
+      "name": "Updates",
       "item": [
         {
           "name": "Update Mission Status",
@@ -379,6 +858,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
@@ -386,9 +871,16 @@
               "raw": "{\n  \"status\": \"SUCCESS\"\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/missions/1/status",
-              "host": ["{{base_url}}"],
-              "path": ["api", "missions", "1", "status"]
+              "raw": "{{base_url}}/api/missions/{{mission_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "missions",
+                "{{mission_id}}",
+                "status"
+              ]
             }
           }
         },
@@ -400,6 +892,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
               }
             ],
             "body": {
@@ -407,9 +905,60 @@
               "raw": "{\n  \"name\": \"Phoenix Heavy Enhanced\",\n  \"maxPayloadLEO\": 24000,\n  \"maxPayloadSSO\": 19000,\n  \"fairingVolumeM3\": 420,\n  \"status\": \"READY\",\n  \"homeSiteId\": 1\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/rockets/1",
-              "host": ["{{base_url}}"],
-              "path": ["api", "rockets", "1"]
+              "raw": "{{base_url}}/api/rockets/{{rocket_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "rockets",
+                "{{rocket_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Utilities",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/actuator/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "WhoAmI (Echo auth)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text",
+                "disabled": false
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/whoami",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "whoami"
+              ]
             }
           }
         }

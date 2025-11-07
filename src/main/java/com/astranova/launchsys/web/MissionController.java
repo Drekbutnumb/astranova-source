@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -17,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -59,37 +61,70 @@ public class MissionController {
 
     @PostMapping
     @Operation(summary = "Create new mission")
-    public ResponseEntity<MissionDto> createMission(@Valid @RequestBody MissionDto dto) {
+    public ResponseEntity<?> createMission(@Valid @RequestBody MissionDto dto) {
         try {
             MissionDto created = missionService.createMission(dto);
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        } catch (DataIntegrityViolationException e) {
+            // Handle duplicate mission code or unique constraint violations
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Resource conflict");
+            error.put("message", "Mission code already exists or resource conflict detected");
+            error.put("details", e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
         } catch (IllegalArgumentException e) {
-            // Business rule violations return 409 Conflict
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            // Handle business logic errors (e.g., pad/rocket unavailable)
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Invalid request");
+            error.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Server error");
+            error.put("message", "An unexpected error occurred");
+            error.put("details", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Update mission")
-    public ResponseEntity<MissionDto> updateMission(
+    public ResponseEntity<?> updateMission(
             @PathVariable Long id,
             @Valid @RequestBody MissionDto dto) {
         try {
             MissionDto updated = missionService.updateMission(id, dto);
             return ResponseEntity.ok(updated);
+        } catch (DataIntegrityViolationException e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Resource conflict");
+            error.put("message", "Mission code already exists or resource conflict detected");
+            error.put("details", e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Invalid request");
+            error.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Server error");
+            error.put("message", "An unexpected error occurred");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 
     @PatchMapping("/{id}/status")
     @Operation(summary = "Update mission status")
-    public ResponseEntity<MissionDto> updateMissionStatus(
+    public ResponseEntity<?> updateMissionStatus(
             @PathVariable Long id,
             @RequestBody Map<String, String> statusUpdate) {
         String statusStr = statusUpdate.get("status");
         if (statusStr == null) {
-            return ResponseEntity.badRequest().build();
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Invalid request");
+            error.put("message", "Status field is required");
+            return ResponseEntity.badRequest().body(error);
         }
 
         try {
@@ -97,30 +132,37 @@ public class MissionController {
             MissionDto updated = missionService.updateMissionStatus(id, status);
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Invalid request");
+            error.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
     }
 
-
     @PostMapping("/{id}/payloads")
     @Operation(summary = "Attach satellites to mission")
-    public ResponseEntity<MissionDto> attachPayloads(
+    public ResponseEntity<?> attachPayloads(
             @PathVariable Long id,
             @RequestBody AttachPayloadsRequest req) {
 
         List<Long> satelliteIds = req.getSatelliteIds();
         if (satelliteIds == null || satelliteIds.isEmpty()) {
-            return ResponseEntity.badRequest().build();
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Invalid request");
+            error.put("message", "Satellite IDs are required");
+            return ResponseEntity.badRequest().body(error);
         }
 
         try {
             MissionDto updated = missionService.attachPayloads(id, satelliteIds);
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "Invalid request");
+            error.put("message", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
     }
-
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete mission")

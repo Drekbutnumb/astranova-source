@@ -60,7 +60,7 @@ public class MissionService {
     }
 
     public MissionDto createMission(MissionDto dto) {
-        // Validate unique code
+        // unique code
         if (missionRepository.existsByCode(dto.getCode())) {
             throw new IllegalArgumentException("Mission already exists with code: " + dto.getCode());
         }
@@ -76,7 +76,7 @@ public class MissionService {
         Rocket rocket = rocketRepository.findById(dto.getRocketId())
                 .orElseThrow(() -> new EntityNotFoundException("Rocket not found with id: " + dto.getRocketId()));
 
-        // Validate business rules
+        // Validate business R
         validateMissionConstraints(pad, rocket, dto.getWindowStart(), dto.getWindowEnd(), null);
 
         // Create mission
@@ -96,7 +96,7 @@ public class MissionService {
         Mission mission = missionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Mission not found with id: " + id));
 
-        // Check if code is being changed
+        //  if code changed
         if (!mission.getCode().equals(dto.getCode()) && missionRepository.existsByCode(dto.getCode())) {
             throw new IllegalArgumentException("Mission already exists with code: " + dto.getCode());
         }
@@ -112,7 +112,7 @@ public class MissionService {
         Rocket rocket = rocketRepository.findById(dto.getRocketId())
                 .orElseThrow(() -> new EntityNotFoundException("Rocket not found with id: " + dto.getRocketId()));
 
-        // Validate business rules (excluding current mission from overlap check)
+        // Validate business rules
         validateMissionConstraints(pad, rocket, dto.getWindowStart(), dto.getWindowEnd(), id);
 
         // Update mission
@@ -152,12 +152,12 @@ public class MissionService {
             }
         }
 
-        // Calculate total mass including existing and new payloads
+        // total mass f existing and new payloads
         double existingMass = mission.getTotalPayloadMass();
         double newMass = CapacityUtils.calculateTotalMass(satellites);
         double totalMass = existingMass + newMass;
 
-        // Check capacity constraints
+        // cap constraints
         OrbitType primaryOrbit = satellites.isEmpty() ? mission.getPrimaryOrbitType() : satellites.get(0).getOrbitType();
         if (!CapacityUtils.doesMassFitCapacity(totalMass, mission.getRocket(), primaryOrbit)) {
             throw new IllegalArgumentException(
@@ -166,24 +166,24 @@ public class MissionService {
             );
         }
 
-        // Check volume constraints
-        double totalVolume = totalMass * 0.002; // Using the simplified proxy
+        // volume const
+        double totalVolume = totalMass * 0.002;
         if (!CapacityUtils.doesVolumeFitFairing(totalVolume, mission.getRocket())) {
             throw new IllegalArgumentException(
                     String.format("Total payload volume (%.2f m³) exceeds fairing capacity", totalVolume)
             );
         }
 
-        // Attach satellites
+
         // Attach satellites
         for (Satellite satellite : satellites) {
             MissionPayload payload = new MissionPayload();
             payload.setMission(mission);
             payload.setSatellite(satellite);
 
-            // ✅ INSERT THESE 2 LINES HERE (THE FIX)
-            payload.setMassKg(satellite.getMassKg());          // Ensure massKg is not null
-            // payload.setSlotNotes("Optional default note");   // If you want default notes
+
+            payload.setMassKg(satellite.getMassKg());
+
 
             payloadRepository.save(payload);
         }
@@ -212,7 +212,7 @@ public class MissionService {
             throw new IllegalArgumentException("Rocket must be in READY status for scheduling");
         }
 
-        // Check pad availability (no overlapping missions)
+        // Check pad availability
         Long padOverlaps = padRepository.countOverlappingMissions(
                 pad.getId(), windowStart, windowEnd, excludeMissionId
         );
@@ -222,7 +222,7 @@ public class MissionService {
             );
         }
 
-        // Check rocket availability (no overlapping missions)
+        // Check rocket availab
         Long rocketOverlaps = rocketRepository.countOverlappingMissions(
                 rocket.getId(), windowStart, windowEnd, excludeMissionId
         );

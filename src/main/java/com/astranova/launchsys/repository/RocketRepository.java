@@ -44,4 +44,7 @@ public interface RocketRepository extends JpaRepository<Rocket, Long> {
     @Query("SELECT r FROM Rocket r WHERE r.status = 'READY' " +
             "AND r.maxPayloadLEO >= :requiredCapacity")
     List<Rocket> findCapableRockets(@Param("requiredCapacity") Double requiredCapacity);
+
+
+    long countByStatus(RocketStatus status);
 }

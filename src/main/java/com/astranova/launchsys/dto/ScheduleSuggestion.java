@@ -22,9 +22,9 @@ public record ScheduleSuggestion(
         OrbitType orbitType,
         double score,
 
-        // Added for tests/metrics
-        double totalPayloadMass,        // kg
-        double utilizationPercentage,   // 0..100
+
+        double totalPayloadMass,
+        double utilizationPercentage,
 
         Map<String, Object> metrics,
         List<String> reasons,

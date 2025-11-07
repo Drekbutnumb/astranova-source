@@ -72,7 +72,6 @@ public class SatelliteService {
         satellite.setCustomer(dto.getCustomer());
         satellite.setMassKg(dto.getMassKg());
         satellite.setOrbitType(dto.getOrbitType());
-        // code will be auto-generated in @PrePersist if dto/code not provided
         satellite = satelliteRepository.save(satellite);
         return toDto(satellite);
     }
@@ -85,7 +84,6 @@ public class SatelliteService {
         satellite.setCustomer(dto.getCustomer());
         satellite.setMassKg(dto.getMassKg());
         satellite.setOrbitType(dto.getOrbitType());
-        // keep existing code unless you add a DTO field to change it
 
         satellite = satelliteRepository.save(satellite);
         return toDto(satellite);

@@ -42,7 +42,7 @@ public class Seeder implements org.springframework.boot.CommandLineRunner {
                     return launchSiteRepo.save(s);
                 });
 
-        // --- Pads (attach to site) ---
+     
         Pad pad1 = padRepo.findByCode("PAD-1").orElseGet(() -> {
             Pad p = new Pad();
             p.setCode("PAD-1");
@@ -59,11 +59,11 @@ public class Seeder implements org.springframework.boot.CommandLineRunner {
             return padRepo.save(p);
         });
 
-        // Keep derived counter in sync if your UI reads it
+     
         site.setPadsCount(2);
         launchSiteRepo.save(site);
 
-        // --- Rockets (set ALL required fields, including fairingVolumeM3) ---
+      
         Rocket r1 = rocketRepo.findByName("AN-1 Alpha").orElseGet(() -> {
             Rocket r = new Rocket();
             r.setName("AN-1 Alpha");
@@ -90,8 +90,7 @@ public class Seeder implements org.springframework.boot.CommandLineRunner {
             return rocketRepo.save(r);
         });
 
-        // --- Satellites ---
-        // --- Satellites (ALL required fields: name, customer, orbitType) ---
+
         Satellite s1 = satRepo.findByCode("SAT-LEO-01").orElseGet(() -> {
             Satellite s = new Satellite();
             s.setCode("SAT-LEO-01");
@@ -126,7 +125,7 @@ public class Seeder implements org.springframework.boot.CommandLineRunner {
         });
 
 
-        // --- Missions (future windows to satisfy @Future validations) ---
+
         LocalDateTime base = LocalDateTime.now()
                 .plusDays(10)
                 .withHour(10).withMinute(0).withSecond(0).withNano(0);
@@ -145,8 +144,8 @@ public class Seeder implements org.springframework.boot.CommandLineRunner {
 
         Mission m = new Mission();
         m.setCode(code);
-        m.setWindowStart(start); // must be in the future per validation
-        m.setWindowEnd(end);     // must be after start and in the future
+        m.setWindowStart(start);
+        m.setWindowEnd(end);
         m.setStatus(status);
         m.setPad(pad);
         m.setRocket(rocket);
@@ -154,7 +153,7 @@ public class Seeder implements org.springframework.boot.CommandLineRunner {
         log.info("➕ Mission seeded: {}  [{} → {}]  pad={} rocket={}", code, start, end, pad.getCode(), rocket.getName());
     }
 
-    /** Cylinder approximation of fairing volume in m^3: V = π * (d/2)^2 * h */
+
     private double fairingVolume(double diameterM, double heightM) {
         double radius = diameterM / 2.0;
         return Math.PI * radius * radius * heightM;

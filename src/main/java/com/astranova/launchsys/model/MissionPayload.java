@@ -31,7 +31,6 @@ public class MissionPayload {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Relations (lazy) — ignored in JSON to avoid recursion/serialization 500s
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mission_id", nullable = false)
@@ -42,14 +41,13 @@ public class MissionPayload {
     @JoinColumn(name = "satellite_id", nullable = false)
     private Satellite satellite;
 
-    // Requested by API: payload mass with sensible bounds
     @NotNull(message = "Payload mass is required")
     @DecimalMin(value = "0.1", message = "Payload mass must be at least 0.1 kg")
     @DecimalMax(value = "50000.0", message = "Payload mass cannot exceed 50,000 kg")
     @Column(name = "mass_kg", nullable = false)
     private Double massKg;
 
-    // Keep your original field/column, but expose it as "notes" in JSON
+
     @Size(max = 500, message = "Slot notes cannot exceed 500 characters")
     @Column(name = "slot_notes", columnDefinition = "TEXT")
     private String slotNotes;
@@ -58,7 +56,7 @@ public class MissionPayload {
     @Column(updatable = false)
     private LocalDateTime createdDate;
 
-    // JSON alias so clients send/receive { "notes": "..." } while DB stays slot_notes
+
     @JsonProperty("notes")
     public String getNotes() {
         return slotNotes;

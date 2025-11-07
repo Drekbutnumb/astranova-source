@@ -65,4 +65,14 @@ public interface MissionRepository extends JpaRepository<Mission, Long> {
     Long countMissionsForPadInRange(@Param("padId") Long padId,
                                     @Param("rangeStart") LocalDateTime rangeStart,
                                     @Param("rangeEnd") LocalDateTime rangeEnd);
+
+
+    @Query("SELECT m FROM Mission m LEFT JOIN FETCH m.pad LEFT JOIN FETCH m.rocket")
+    List<Mission> findAllWithPadAndRocket();
+
+    long countByStatus(MissionStatus status);
+
+    @Query("SELECT COUNT(m) FROM Mission m WHERE m.windowStart > CURRENT_TIMESTAMP " +
+            "AND (m.status = 'SCHEDULED' OR m.status = 'READY')")
+    long countUpcoming();
 }

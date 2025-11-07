@@ -38,7 +38,7 @@ public class AiSchedulingService {
         this.satelliteRepository = satelliteRepository;
     }
 
-    // Alias so tests calling suggestSchedule(...) pass
+
     public ScheduleSuggestion suggestSchedule(ScheduleRequest req) { return suggest(req); }
 
     public ScheduleSuggestion suggest(ScheduleRequest req) {
@@ -92,7 +92,7 @@ public class AiSchedulingService {
         return s.withMessage("Auto-booked mission " + m.getCode());
     }
 
-    // -------- core --------
+
 
     private List<Candidate> generateCandidates(ScheduleRequest req, Rocket rocket, Pad pad,
                                                List<Satellite> sats, List<Mission> all) {
@@ -132,7 +132,7 @@ public class AiSchedulingService {
 
         // metrics
         double padLoad = padLoadPercent(all, pad, start.minusDays(3), end.plusDays(3));
-        double rocketReadyScore = 1.0; // READY checked above
+        double rocketReadyScore = 1.0;
         double util = capacity==0?0:totalMass/capacity;
         double bufferH = minTurnaroundHours(all, pad, rocket, start);
 
@@ -165,7 +165,6 @@ public class AiSchedulingService {
         return c;
     }
 
-    // -------- helpers --------
 
     private void validate(ScheduleRequest req) {
         if (req.getStartRange()==null || req.getEndRange()==null) throw new IllegalArgumentException("startRange/endRange required");
@@ -229,7 +228,7 @@ public class AiSchedulingService {
     private static double round2(double v){ return Math.round(v*100.0)/100.0; }
     private String generateCode(){ return "MIS-" + System.currentTimeMillis(); }
 
-    // internal
+
     private static final class Candidate {
         final LocalDateTime start, end;
         boolean feasible;

@@ -66,10 +66,10 @@ public class Rocket {
 
     @LastModifiedDate
     private LocalDateTime lastModifiedDate;
-    private Double fairingHeightM;   // for setFairingHeightM(...)
-    private Double fairingDiameterM; // for setFairingDiameterM(...)
+    private Double fairingHeightM;
+    private Double fairingDiameterM;
 
-    // Helper method to get capacity for specific orbit
+
     public Double getCapacityForOrbit(OrbitType orbitType) {
         switch (orbitType) {
             case LEO:
@@ -77,11 +77,11 @@ public class Rocket {
             case SSO:
                 return maxPayloadSSO;
             case GTO:
-                return maxPayloadLEO * 0.4; // Approximate ratio
+                return maxPayloadLEO * 0.4;
             case MEO:
-                return maxPayloadLEO * 0.6; // Approximate ratio
+                return maxPayloadLEO * 0.6;
             case GEO:
-                return maxPayloadLEO * 0.25; // Approximate ratio
+                return maxPayloadLEO * 0.25;
             default:
                 return maxPayloadLEO;
         }

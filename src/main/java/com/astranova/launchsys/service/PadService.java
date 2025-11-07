@@ -1,4 +1,3 @@
-// ========== PadService.java ==========
 package com.astranova.launchsys.service;
 
 import com.astranova.launchsys.dto.PadDto;
@@ -53,7 +52,6 @@ public class PadService {
         LaunchSite site = launchSiteRepository.findById(dto.getLaunchSiteId())
                 .orElseThrow(() -> new EntityNotFoundException("Launch site not found with id: " + dto.getLaunchSiteId()));
 
-        // Check for duplicate code at the same site
         if (padRepository.findByLaunchSiteIdAndCode(dto.getLaunchSiteId(), dto.getCode()).isPresent()) {
             throw new IllegalArgumentException("Pad already exists with code " + dto.getCode() + " at this launch site");
         }
@@ -65,7 +63,6 @@ public class PadService {
 
         pad = padRepository.save(pad);
 
-        // Update pads count on the launch site
         site.setPadsCount(site.getPads().size());
         launchSiteRepository.save(site);
 
@@ -76,7 +73,6 @@ public class PadService {
         Pad pad = padRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Pad not found with id: " + id));
 
-        // If changing launch site, verify the new site exists
         if (dto.getLaunchSiteId() != null && !dto.getLaunchSiteId().equals(pad.getLaunchSite().getId())) {
             LaunchSite newSite = launchSiteRepository.findById(dto.getLaunchSiteId())
                     .orElseThrow(() -> new EntityNotFoundException("Launch site not found with id: " + dto.getLaunchSiteId()));

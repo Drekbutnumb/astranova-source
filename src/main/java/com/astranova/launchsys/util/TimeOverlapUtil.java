@@ -5,10 +5,6 @@ import java.time.temporal.ChronoUnit;
 
 public class TimeOverlapUtil {
 
-    /**
-     * Checks if two time windows overlap.
-     * Windows overlap if: a.start < b.end AND a.end > b.start
-     */
 
 
     public static boolean doWindowsOverlap(LocalDateTime startA, LocalDateTime endA,
@@ -19,10 +15,7 @@ public class TimeOverlapUtil {
         return startA.isBefore(endB) && endA.isAfter(startB);
     }
 
-    /**
-     * Checks if two windows are within a specified buffer time of each other.
-     * This includes overlapping windows.
-     */
+
     public static boolean areWindowsWithinBuffer(LocalDateTime startA, LocalDateTime endA,
                                                  LocalDateTime startB, LocalDateTime endB,
                                                  long bufferHours) {
@@ -38,10 +31,7 @@ public class TimeOverlapUtil {
         return doWindowsOverlap(bufferedStartA, bufferedEndA, startB, endB);
     }
 
-    /**
-     * Calculates the minimum time gap between two non-overlapping windows.
-     * Returns -1 if windows overlap.
-     */
+
     public static long getMinimumGapHours(LocalDateTime startA, LocalDateTime endA,
                                           LocalDateTime startB, LocalDateTime endB) {
         if (doWindowsOverlap(startA, endA, startB, endB)) {
@@ -58,9 +48,7 @@ public class TimeOverlapUtil {
         }
     }
 
-    /**
-     * Checks if a window is valid (end after start).
-     */
+
     public static boolean isValidWindow(LocalDateTime start, LocalDateTime end) {
         if (start == null || end == null) {
             return false;
@@ -68,9 +56,7 @@ public class TimeOverlapUtil {
         return end.isAfter(start);
     }
 
-    /**
-     * Calculates the duration of a window in hours.
-     */
+
     public static long getWindowDurationHours(LocalDateTime start, LocalDateTime end) {
         if (!isValidWindow(start, end)) {
             return 0;
@@ -78,9 +64,7 @@ public class TimeOverlapUtil {
         return ChronoUnit.HOURS.between(start, end);
     }
 
-    /**
-     * Checks if a window is within a date range.
-     */
+
     public static boolean isWindowInRange(LocalDateTime windowStart, LocalDateTime windowEnd,
                                           LocalDateTime rangeStart, LocalDateTime rangeEnd) {
         if (!isValidWindow(windowStart, windowEnd) || !isValidWindow(rangeStart, rangeEnd)) {
@@ -88,7 +72,7 @@ public class TimeOverlapUtil {
         }
         return !windowStart.isBefore(rangeStart) && !windowEnd.isAfter(rangeEnd);
     }
-    /** Alias for backward compatibility */
+
     public static boolean overlaps(LocalDateTime startA, LocalDateTime endA,
                                    LocalDateTime startB, LocalDateTime endB) {
         return doWindowsOverlap(startA, endA, startB, endB);

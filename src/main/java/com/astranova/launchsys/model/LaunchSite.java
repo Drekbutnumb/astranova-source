@@ -51,9 +51,9 @@ public class LaunchSite {
 
     @LastModifiedDate
     private LocalDateTime lastModifiedDate;
-    // inside LaunchSite
-    private String code;     // for setCode(...)
-    private String country;  // already mentioned before
-    // ← for setCountry(...)
+
+    private String code;
+    private String country;
+
 
 }

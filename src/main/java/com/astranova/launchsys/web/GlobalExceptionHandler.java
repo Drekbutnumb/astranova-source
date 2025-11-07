@@ -1,87 +1,85 @@
 package com.astranova.launchsys.web;
 
-import com.astranova.launchsys.dto.ErrorResponse;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestControllerAdvice
-@Slf4j
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleEntityNotFound(
-            EntityNotFoundException ex, HttpServletRequest request) {
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("error", "Resource Conflict");
 
-        ErrorResponse error = ErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .path(request.getRequestURI())
-                .error("Not Found")
-                .message(ex.getMessage())
-                .build();
+        String message = ex.getMessage();
 
-        log.warn("Entity not found: {}", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        // Parse the actual constraint violation
+        if (message.contains("Duplicate entry")) {
+            if (message.contains("missions.code")) {
+                error.put("message", "Mission code already exists. Please use a different code.");
+            } else {
+                error.put("message", "A record with this data already exists.");
+            }
+        } else if (message.contains("foreign key constraint")) {
+            error.put("message", "Referenced resource (rocket, pad, or satellite) does not exist or is not available.");
+        } else {
+            error.put("message", "Resource conflict detected. The selected pad or rocket may already be scheduled for this time window.");
+        }
+
+        error.put("details", message);
+        error.put("timestamp", System.currentTimeMillis());
+
+        System.err.println("=== DATA INTEGRITY VIOLATION ===");
+        System.err.println(message);
+        System.err.println("================================");
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArgument(
-            IllegalArgumentException ex, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(IllegalArgumentException ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("error", "Invalid Request");
+        error.put("message", ex.getMessage());
+        error.put("timestamp", System.currentTimeMillis());
 
-        ErrorResponse error = ErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .path(request.getRequestURI())
-                .error("Validation Failed")
-                .message(ex.getMessage())
-                .build();
-
-        log.warn("Bad request: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidationException(
-            MethodArgumentNotValidException ex, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> handleValidationErrors(MethodArgumentNotValidException ex) {
+        Map<String, Object> error = new HashMap<>();
+        Map<String, String> fieldErrors = new HashMap<>();
 
-        List<String> details = new ArrayList<>();
-        for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-            details.add(fieldError.getField() + ": " + fieldError.getDefaultMessage());
-        }
+        ex.getBindingResult().getFieldErrors().forEach(fieldError -> {
+            fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
+        });
 
-        ErrorResponse error = ErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .path(request.getRequestURI())
-                .error("Validation Failed")
-                .message("Invalid request data")
-                .details(details)
-                .build();
+        error.put("error", "Validation Error");
+        error.put("message", "Invalid request data");
+        error.put("fieldErrors", fieldErrors);
+        error.put("timestamp", System.currentTimeMillis());
 
-        log.warn("Validation failed: {}", details);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGenericException(
-            Exception ex, HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("error", "Internal Server Error");
+        error.put("message", "An unexpected error occurred: " + ex.getMessage());
+        error.put("timestamp", System.currentTimeMillis());
 
-        ErrorResponse error = ErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .path(request.getRequestURI())
-                .error("Internal Server Error")
-                .message("An unexpected error occurred")
-                .build();
+        // Log the full stack trace
+        ex.printStackTrace();
 
-        log.error("Unexpected error: ", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 }

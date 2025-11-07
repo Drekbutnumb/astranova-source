@@ -12,7 +12,7 @@ public class AttachPayloadsRequest {
     @JsonSetter(value = "satelliteIds", nulls = Nulls.AS_EMPTY)
     private List<Long> satelliteIds = new ArrayList<>();
 
-    // Allow { "satelliteId": 5 } by wrapping it into a one-item list
+
     @JsonSetter("satelliteId")
     public void setSatelliteId(Long id) {
         this.satelliteIds = new ArrayList<>();

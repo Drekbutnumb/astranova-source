@@ -42,13 +42,13 @@ public class Satellite {
     @Column(name = "mass_kg", nullable = false)
     private Double massKg;
 
-    // Primary, validated orbit field used by APIs/queries
+
     @NotNull(message = "Orbit type is required")
     @Enumerated(EnumType.STRING)
     @Column(name = "orbit_type", nullable = false)
     private OrbitType orbitType;
 
-    // Relations (guard against recursion if an entity is ever returned)
+
     @JsonIgnore
     @OneToMany(mappedBy = "satellite", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MissionPayload> missionPayloads = new ArrayList<>();
@@ -60,24 +60,24 @@ public class Satellite {
     @LastModifiedDate
     private LocalDateTime lastModifiedDate;
 
-    // Business identity
-    @Column(unique = true, nullable = false)
-    private String code;          // setCode(...) or auto-generated if null
 
-    // Optional dimensions
+    @Column(unique = true, nullable = false)
+    private String code;
+
+
     private Double heightM;
     private Double widthM;
     private Double depthM;
 
-    // Legacy/aux field preserved as requested (not validated)
+
     @Enumerated(EnumType.STRING)
     private OrbitType targetOrbit;
 
-    /** Ensure 'code' is never null at insert (DB requires NOT NULL & UNIQUE). */
+
     @PrePersist
     protected void prePersist() {
         if (this.code == null || this.code.isBlank()) {
-            // simple unique-ish code; adjust to your scheme if needed
+
             this.code = "SAT-" + Long.toHexString(System.nanoTime()).toUpperCase();
         }
     }

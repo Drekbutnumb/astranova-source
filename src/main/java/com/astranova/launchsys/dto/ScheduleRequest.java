@@ -19,7 +19,7 @@ public class ScheduleRequest {
     private Integer minBufferHours = 12;
     private Integer maxAttempts = 10;
 
-    // getters/setters
+
     public LocalDateTime getStartRange() { return startRange; }
     public void setStartRange(LocalDateTime startRange) { this.startRange = startRange; }
     public LocalDateTime getEndRange() { return endRange; }
